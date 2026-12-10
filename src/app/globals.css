@@ -1,26 +1,335 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* -------------------------------------------------------------------------- */
+/* Design tokens                                                               */
+/* -------------------------------------------------------------------------- */
+
+/* Colours are emitted as CSS variables (not inlined) so a section can flip its
+   palette by remapping them; see `.theme-light` below. */
+@theme {
+  --color-ink: #0a0a0a;
+  --color-charcoal: #141414;
+  --color-graphite: #1c1c1c;
+  --color-bone: #f5f3ee;
+  --color-lime: #c6ff00;
+  --color-mute: #999999;
+  --color-line: rgb(245 243 238 / 0.12);
+  --color-line-strong: rgb(245 243 238 / 0.24);
+
+  /* Fixed brand colours that never flip with the section theme
+     (used where contrast must hold, e.g. text on lime). */
+  --color-brand-ink: #0a0a0a;
+  --color-brand-bone: #f5f3ee;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-spin-slow: spin 22s linear infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* -------------------------------------------------------------------------- */
+/* Typography + layout utilities                                               */
+/* -------------------------------------------------------------------------- */
+
+/* Page gutters shared by every section. */
+@utility shell {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 1760px;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+@utility eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* Hero headline. Font size is set per-breakpoint in the component so three
+   stacked lines always fit inside 100svh. */
+@utility type-hero {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+}
+
+@utility type-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.9rem, 8.4vw, 9.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 5.6vw, 6.25rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+@utility type-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 2.4vw, 2.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+@utility type-lead {
+  font-size: clamp(1.0625rem, 1.25vw, 1.3125rem);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+/* Brutalist outline lettering. */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+  @supports not (-webkit-text-stroke: 1px black) {
+    color: inherit;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility text-outline-bone {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-bone);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Base                                                                        */
+/* -------------------------------------------------------------------------- */
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  img {
+    user-select: none;
+  }
+
+  /* Thin, quiet scrollbar on desktop. */
+  @media (pointer: fine) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: #2a2a2a var(--color-ink);
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Light (inverted) sections                                                   */
+/* -------------------------------------------------------------------------- */
+/*
+ * Add `theme-light` to a section to invert it: off-white background, ink text.
+ * Every colour utility inside follows automatically because tokens are
+ * variables. Lime keeps its role for fills (buttons, chips); lime *text*
+ * becomes a deep olive, since lime on off-white fails contrast.
+ */
+.theme-light {
+  --color-ink: #f5f3ee;
+  --color-charcoal: #e8e5dd;
+  --color-graphite: #dcd8ce;
+  --color-bone: #0a0a0a;
+  --color-mute: #5c5c5c;
+  --color-line: rgb(10 10 10 / 0.12);
+  --color-line-strong: rgb(10 10 10 / 0.28);
+  background-color: var(--color-ink);
+  color: var(--color-bone);
+}
+
+.theme-light .text-lime {
+  color: #4a6000;
+}
+
+/* Film grain: a static, cheap texture over everything (no blend modes). */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* -------------------------------------------------------------------------- */
+/* Entrance-animation guard                                                    */
+/* -------------------------------------------------------------------------- */
+/*
+ * Elements animated on page load are hidden before first paint (only when JS
+ * is running, via the `js` class set by an inline script), then revealed by
+ * GSAP. A delayed CSS fallback guarantees they become visible even if
+ * hydration fails.
+ */
+.js [data-reveal-hidden] {
+  visibility: hidden;
+  animation: tf-reveal-fallback 0s 3.5s forwards;
+}
+
+/* Hero image cover: only exists when JS runs, retracts via GSAP, and has its
+   own fallback so the image is never stuck behind it. */
+.hero-cover {
+  display: none;
+}
+.js .hero-cover {
+  display: block;
+  animation: tf-hide-fallback 0s 3.5s forwards;
+}
+@keyframes tf-hide-fallback {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes tf-reveal-fallback {
+  to {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal-hidden] {
+    visibility: visible;
+    animation: none;
+  }
+
+  .js .hero-cover {
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* SplitText line masks should never clip descenders of the next line. */
+.split-line {
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dialog (Radix) motion                                                       */
+/* -------------------------------------------------------------------------- */
+
+@keyframes tf-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tf-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes tf-sheet-in {
+  from {
+    transform: translate3d(0, 24px, 0);
+    opacity: 0;
+  }
+}
+@keyframes tf-sheet-out {
+  to {
+    transform: translate3d(0, 16px, 0);
+    opacity: 0;
+  }
+}
+
+.dialog-overlay[data-state="open"] {
+  animation: tf-fade-in 0.45s var(--ease-expo);
+}
+.dialog-overlay[data-state="closed"] {
+  animation: tf-fade-out 0.3s ease-in forwards;
+}
+.dialog-content[data-state="open"] {
+  animation: tf-sheet-in 0.6s var(--ease-expo);
+}
+.dialog-content[data-state="closed"] {
+  animation: tf-sheet-out 0.25s ease-in forwards;
+}
+
+/* Scroll indicator line in the hero. */
+@keyframes tf-scroll-line {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+.animate-scroll-line {
+  animation: tf-scroll-line 2.2s var(--ease-smooth) infinite;
+}
+
+@keyframes tf-pulse-dot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.6);
+    opacity: 0.55;
+  }
+}
+.animate-pulse-dot {
+  animation: tf-pulse-dot 2.4s ease-in-out infinite;
+}
+
+/* ── Bootcamp ─────────────────────────────────────────────────────────────── */
+
+/* Ticket halves with real cut-out notches on the perforation line. */
+@utility ticket-top {
+  mask:
+    radial-gradient(circle 14px at 0 100%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 100%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+@utility ticket-bottom {
+  mask:
+    radial-gradient(circle 14px at 0 0, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 0, #0000 98%, #000) right / 51% 100% no-repeat;
 }

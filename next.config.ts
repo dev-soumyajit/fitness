@@ -1,9 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // Unsplash placeholder photography is resized and format-negotiated by the
+    // Unsplash CDN through a custom loader. Swap the loader (or remove these two
+    // lines) once real client photography lives in /public.
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+  },
   turbopack: {
     rules: {
       "*.css": {
