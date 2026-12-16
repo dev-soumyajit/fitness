@@ -173,7 +173,7 @@ export function Navbar() {
           <nav
             aria-label="Main"
             className={cn(
-              "relative grid h-16 grid-cols-[1fr_auto] items-center rounded-full border border-transparent px-2 transition-[background-color,border-color,padding,backdrop-filter] duration-700 ease-[var(--ease-expo)] lg:grid-cols-[1fr_auto_1fr]",
+              "relative grid h-16 grid-cols-[1fr_auto] items-center rounded-full border border-transparent px-2 transition-[background-color,border-color,padding,backdrop-filter] duration-700 ease-[var(--ease-expo)] lg:grid-cols-[auto_1fr_auto] xl:grid-cols-[1fr_auto_1fr]",
               "group-data-[scrolled=true]/nav:border-line group-data-[scrolled=true]/nav:bg-ink/70 group-data-[scrolled=true]/nav:px-5 group-data-[scrolled=true]/nav:backdrop-blur-xl",
               menuOpen && "!border-transparent !bg-transparent !backdrop-blur-none",
             )}
@@ -184,7 +184,7 @@ export function Navbar() {
               </TransitionLink>
             </div>
 
-            <ul className="hidden items-center gap-1 lg:flex">
+            <ul className="hidden items-center justify-center gap-1 lg:flex">
               {nav.map((item) => {
                 const active = isActive(pathname, item.href);
                 return (
@@ -192,7 +192,7 @@ export function Navbar() {
                     <TransitionLink
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className="group relative flex items-center gap-2 px-4 py-2 font-display text-[0.75rem] font-medium tracking-[0.14em] text-bone/80 uppercase transition-colors duration-300 hover:text-bone"
+                      className="group relative flex items-center gap-1.5 px-2 py-2 font-display text-[0.75rem] font-medium tracking-[0.1em] xl:gap-2 xl:px-4 xl:tracking-[0.14em] text-bone/80 uppercase transition-colors duration-300 hover:text-bone"
                     >
                       <span
                         aria-hidden

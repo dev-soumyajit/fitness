@@ -17,6 +17,8 @@ export type SiteImage = {
   ratio?: number;
   /** CSS object-position for art direction. */
   position?: string;
+  /** Optional object-position from 1024px up, where the crop is different (defaults to `position`). */
+  positionDesktop?: string;
   /** true = temporary stock image, not real Tusked Fit photography. */
   placeholder: boolean;
   credit?: string;
@@ -25,10 +27,13 @@ export type SiteImage = {
 const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}`;
 
 export const images = {
+  // Unsplash License (free): "Strong woman" by Scott Webb. Stock photo, NOT Rugi.
   hero: {
-    src: unsplash("1605296867304-46d5465a13f1"),
-    alt: "Athlete gripping a barbell in a dark gym, preparing to lift",
-    position: "50% 35%",
+    src: unsplash("1434847868581-86e8a2b8e7a3"),
+    alt: "Muscular female athlete with arms crossed, looking upward in a dark studio",
+    ratio: 3 / 2,
+    position: "20% 50%",
+    positionDesktop: "2% 50%",
     placeholder: true,
     credit: "Unsplash",
   },

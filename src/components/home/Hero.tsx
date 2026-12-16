@@ -112,8 +112,13 @@ export function Hero() {
               preload
               fetchPriority="high"
               sizes="(min-width: 1024px) 61vw, 100vw"
-              className="object-cover"
-              style={{ objectPosition: images.hero.position }}
+              className="object-cover [object-position:var(--pos)] lg:[object-position:var(--pos-lg)]"
+              style={
+                {
+                  "--pos": images.hero.position,
+                  "--pos-lg": images.hero.positionDesktop ?? images.hero.position,
+                } as React.CSSProperties
+              }
             />
           </div>
         </div>
